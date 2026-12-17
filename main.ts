@@ -16,10 +16,19 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const CARD_RE = /\b(?:\d{4}[- ]?){3}\d{4}\b/g;
 
 export function redact(text: string): string {
-  return text
-    .replace(KEY_RE, '[KEY]')
-    .replace(EMAIL_RE, '[EMAIL]')
-    .replace(CARD_RE, '[CARD]');
+  // Cheap substring guards skip a full regex scan when a pattern cannot
+  // possibly match; the pass order and semantics are unchanged.
+  let out = text;
+  if (out.includes('sk_') || out.includes('pk_') || out.includes('mfk_')) {
+    out = out.replace(KEY_RE, '[KEY]');
+  }
+  if (out.includes('@')) {
+    out = out.replace(EMAIL_RE, '[EMAIL]');
+  }
+  if (/[0-9]/.test(out)) {
+    out = out.replace(CARD_RE, '[CARD]');
+  }
+  return out;
 }
 
 function main(): void {
